@@ -75,7 +75,7 @@ public class Main {
         System.out.println("\n--- Employment Details Test ---");
 
         try {
-            ChequeAccount invalidCheque = new ChequeAccount(
+            new ChequeAccount(
                 "C002", 3000, "Gaborone Branch", customer,
                 "", ""
             );

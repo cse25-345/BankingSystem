@@ -22,4 +22,8 @@ public class BankTeller extends Person {
     public String getTellerID() {
         return tellerID;
     }
+
+    public String getUsername() {
+        return username;
+    }
 }
