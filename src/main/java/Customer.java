@@ -31,4 +31,12 @@ public class Customer extends Person {
     public List<Account> getAccounts() {
         return accounts;
     }
+
+    public String getCustomerID() {
+        return customerID;
+    }
+
+    public String getUsername() {
+        return username;
+    }
 }

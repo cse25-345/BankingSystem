@@ -1,4 +1,3 @@
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -56,5 +55,13 @@ public abstract class Account {
 
     public List<Transaction> getTransactions() {
         return transactions;
+    }
+
+    public String getBranch() {
+        return branch;
+    }
+
+    public Customer getCustomer() {
+        return customer;
     }
 }

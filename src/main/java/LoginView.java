@@ -8,6 +8,7 @@ import javafx.stage.Stage;
 
 public class LoginView extends Application {
 
+    private Stage stage;
     private TextField usernameField;
     private PasswordField passwordField;
     private Label messageLabel;
@@ -15,6 +16,7 @@ public class LoginView extends Application {
     @Override
     public void start(Stage stage) {
 
+        this.stage = stage;
         Label title = new Label("BANKING SYSTEM");
         title.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
 
@@ -56,6 +58,10 @@ public class LoginView extends Application {
 
     public static void main(String[] args) {
         launch(args);
+    }
+
+    public void showDashboard(Account account, String username) {
+        new AccountView().display(stage, account, username);
     }
 }
 

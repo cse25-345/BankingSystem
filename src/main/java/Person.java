@@ -23,4 +23,16 @@ public abstract class Person {
     public String getSurname() {
         return surname;
     }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public String getEmail() {
+        return email;
+    }
 }

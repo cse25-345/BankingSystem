@@ -38,4 +38,13 @@ public class ChequeAccount extends Account {
             System.out.println("Insufficient funds or invalid amount.");
         }
     }
+
+    public String getCompanyName() {
+        return companyName;
+    }
+
+    public String getCompanyAddress() {
+        return companyAddress;
+    }
+
 }
