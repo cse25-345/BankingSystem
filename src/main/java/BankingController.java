@@ -139,4 +139,46 @@ public class BankingController {
 
         return accountDAO.getAccountsForCustomer(customerID);
     }
+
+    public List<String> processMonthlyInterest(String username)
+            throws SQLException {
+
+        List<String> notifications = new java.util.ArrayList<>();
+
+        List<String> accounts = getAccountsForUser(username);
+
+        for (String accountDetails : accounts) {
+
+            String accountNumber = accountDetails.split(" - ")[0];
+
+            Account account =
+                loadAccountForUser(username, accountNumber);
+
+            if (account instanceof InterestBearing) {
+
+                boolean alreadyPaid =
+                    transactionDAO.hasInterestBeenPaidThisMonth(
+                        accountNumber
+                    );
+
+                if (!alreadyPaid) {
+
+                    double interest =
+                        ((InterestBearing) account).calculateInterest();
+
+                    payInterest(account);
+
+                    notifications.add(
+                        String.format(
+                            "BWP %.2f interest has been credited to account %s.",
+                            interest,
+                            accountNumber
+                        )
+                    );
+                }
+            }
+        }
+
+        return notifications;
+    }
 }

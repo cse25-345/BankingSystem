@@ -1,4 +1,5 @@
 import java.sql.SQLException;
+import java.util.List;
 
 public class LoginController {
 
@@ -35,20 +36,26 @@ public class LoginController {
                 return;
             }
 
-           java.util.List<String> accounts =
-               bankingController.getAccountsForUser(username);
+            List<String> interestMessages =
+                bankingController.processMonthlyInterest(username);
 
-           if (accounts.isEmpty()) {
-               view.showMessage("No bank accounts linked to this login.");
-               return;
+            List<String> accounts =
+                bankingController.getAccountsForUser(username);
+
+            if (accounts.isEmpty()) {
+                view.showMessage(
+                    "No bank accounts linked to this login."
+                );
+                return;
             }
 
-String accountNumber = accounts.get(0).split(" - ")[0];
+            String accountNumber =
+                accounts.get(0).split(" - ")[0];
 
-Account account =
-    bankingController.loadAccountForUser(
-        username, accountNumber
-    );
+            Account account =
+                bankingController.loadAccountForUser(
+                    username, accountNumber
+                );
 
             if (account == null) {
                 view.showMessage(
@@ -58,6 +65,8 @@ Account account =
             }
 
             view.showDashboard(account, username);
+
+            view.showInterestNotifications(interestMessages);
 
         } catch (SQLException e) {
             view.showMessage("Login error. Please try again.");

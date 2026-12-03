@@ -129,4 +129,27 @@ public class TransactionDAO {
         return transactions;
     }
 
+    public boolean hasInterestBeenPaidThisMonth(String accountNumber)
+            throws SQLException {
+
+        String sql = """
+            SELECT COUNT(*)
+            FROM transactions
+            WHERE account_number = ?
+            AND transaction_type = 'INTEREST'
+            AND substr(transaction_date, 1, 7) =
+                strftime('%Y-%m', 'now', 'localtime')
+        """;
+
+        try (Connection con = DatabaseConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, accountNumber);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getInt(1) > 0;
+            }
+        }
+    }
+
 }

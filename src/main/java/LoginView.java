@@ -5,6 +5,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import java.util.List;
 
 public class LoginView extends Application {
 
@@ -65,6 +66,22 @@ public class LoginView extends Application {
 
     public void showDashboard(Account account, String username) {
         new AccountView().display(stage, account, username);
+    }
+
+    public void showInterestNotifications(List<String> messages) {
+
+        if (messages == null || messages.isEmpty()) {
+            return;
+        }
+
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+
+        alert.setTitle("Monthly Interest");
+        alert.setHeaderText("Monthly interest has been credited!");
+
+        alert.setContentText(String.join("\n\n", messages));
+
+        alert.showAndWait();
     }
 
     public static void main(String[] args) {

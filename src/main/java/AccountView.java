@@ -20,7 +20,6 @@ public class AccountView {
     private ComboBox<String> accountSelector;
     private String username;
     private Label accountLabel;
-    private Button interestButton;
 
     public void display(Stage stage, Account account, String username) {
 
@@ -71,12 +70,8 @@ public class AccountView {
         Button withdrawButton = new Button("Withdraw");
         Button statementButton = new Button("View Monthly Statement");
 
-        interestButton = new Button("Pay Interest");
-        interestButton.setDisable(!(account instanceof InterestBearing));
-
         depositButton.setOnAction(e -> performTransaction(true));
         withdrawButton.setOnAction(e -> performTransaction(false));
-        interestButton.setOnAction(e -> performInterestPayment());
         statementButton.setOnAction(e -> showMonthlyStatement());
 
         Label historyTitle = new Label("Transaction History");
@@ -94,7 +89,6 @@ public class AccountView {
             amountField,
             depositButton,
             withdrawButton,
-            interestButton,
             statementButton,
             historyTitle,
             transactionList
@@ -152,34 +146,6 @@ public class AccountView {
         }
     }
 
-    private void performInterestPayment() {
-
-        try {
-            int previousCount = account.getTransactions().size();
-
-            controller.payInterest(account);
-
-            boolean interestPaid =
-                    account.getTransactions().size() > previousCount;
-
-            updateBalance();
-            refreshTransactions();
-
-            if (interestPaid) {
-                notificationService.sendInterestNotification(
-                    account.getCustomer(),
-                    account.getTransactions()
-                        .get(account.getTransactions().size() - 1)
-                        .getAmount()
-                );
-            }
-
-        } catch (SQLException e) {
-            showMessage("Interest payment failed.");
-            e.printStackTrace();
-        }
-    }
-
     private void switchAccount() {
 
         if (accountSelector.getValue() == null) {
@@ -202,10 +168,6 @@ public class AccountView {
 
             accountLabel.setText(
                 "Account Number: " + account.getAccountNumber()
-            );
-
-            interestButton.setDisable(
-                !(account instanceof InterestBearing)
             );
 
             updateBalance();
