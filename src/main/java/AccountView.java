@@ -1,4 +1,3 @@
-
 import java.sql.SQLException;
 
 import javafx.geometry.Insets;
@@ -11,6 +10,8 @@ import javafx.stage.Stage;
 public class AccountView {
 
     private BankingController controller = new BankingController();
+    private NotificationService notificationService =
+        new NotificationService();
 
     private Account account;
     private Label balanceLabel;
@@ -68,6 +69,7 @@ public class AccountView {
 
         Button depositButton = new Button("Deposit");
         Button withdrawButton = new Button("Withdraw");
+        Button statementButton = new Button("View Monthly Statement");
 
         interestButton = new Button("Pay Interest");
         interestButton.setDisable(!(account instanceof InterestBearing));
@@ -75,6 +77,7 @@ public class AccountView {
         depositButton.setOnAction(e -> performTransaction(true));
         withdrawButton.setOnAction(e -> performTransaction(false));
         interestButton.setOnAction(e -> performInterestPayment());
+        statementButton.setOnAction(e -> showMonthlyStatement());
 
         Label historyTitle = new Label("Transaction History");
 
@@ -92,6 +95,7 @@ public class AccountView {
             depositButton,
             withdrawButton,
             interestButton,
+            statementButton,
             historyTitle,
             transactionList
         );
@@ -114,10 +118,25 @@ public class AccountView {
                 return;
             }
 
+            int previousCount = account.getTransactions().size();
+
             if (isDeposit) {
                 controller.deposit(account, amount);
             } else {
                 controller.withdraw(account, amount);
+            }
+
+            boolean transactionSucceeded =
+                    account.getTransactions().size() > previousCount;
+
+            updateBalance();
+            refreshTransactions();
+            amountField.clear();
+
+            if (isDeposit && transactionSucceeded) {
+                notificationService.sendDepositNotification(
+                    account.getCustomer(), amount
+                );
             }
 
             updateBalance();
@@ -136,9 +155,24 @@ public class AccountView {
     private void performInterestPayment() {
 
         try {
+            int previousCount = account.getTransactions().size();
+
             controller.payInterest(account);
+
+            boolean interestPaid =
+                    account.getTransactions().size() > previousCount;
+
             updateBalance();
             refreshTransactions();
+
+            if (interestPaid) {
+                notificationService.sendInterestNotification(
+                    account.getCustomer(),
+                    account.getTransactions()
+                        .get(account.getTransactions().size() - 1)
+                        .getAmount()
+                );
+            }
 
         } catch (SQLException e) {
             showMessage("Interest payment failed.");
@@ -208,5 +242,36 @@ public class AccountView {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setContentText(message);
         alert.showAndWait();
+    }
+
+    private void showMonthlyStatement() {
+
+        try {
+            java.util.List<String> transactions =
+                new TransactionDAO().getMonthlyTransactions(
+                    account.getAccountNumber()
+                );
+
+            notificationService.sendStatementNotification(
+                account.getCustomer()
+            );
+
+            String statement = transactions.isEmpty()
+                ? "No transactions recorded this month."
+                : String.join("\n\n--------------------\n\n", transactions);
+
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("Monthly Bank Statement");
+            alert.setHeaderText(
+                "Statement for account " + account.getAccountNumber()
+            );
+            alert.setContentText(statement);
+            alert.getDialogPane().setPrefWidth(450);
+            alert.showAndWait();
+
+        } catch (SQLException e) {
+            showMessage("Could not generate the monthly statement.");
+            e.printStackTrace();
+        }
     }
 }

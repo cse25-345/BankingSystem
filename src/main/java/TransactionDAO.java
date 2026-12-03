@@ -92,4 +92,41 @@ public class TransactionDAO {
             ps.executeUpdate();
         }
     }
+
+    public ArrayList<String> getMonthlyTransactions(String accountNumber)
+            throws SQLException {
+
+        ArrayList<String> transactions = new ArrayList<>();
+
+        String sql = """
+            SELECT transaction_type, amount, transaction_date,
+                   status, description
+            FROM transactions
+            WHERE account_number = ?
+            AND substr(transaction_date, 1, 7) =
+                strftime('%Y-%m', 'now', 'localtime')
+            ORDER BY transaction_date DESC
+        """;
+
+        try (Connection con = DatabaseConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, accountNumber);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    transactions.add(
+                        "Type: " + rs.getString("transaction_type")
+                        + "\nAmount: BWP" + rs.getDouble("amount")
+                        + "\nDate: " + rs.getString("transaction_date")
+                        + "\nStatus: " + rs.getString("status")
+                        + "\nDescription: " + rs.getString("description")
+                    );
+                }
+            }
+        }
+
+        return transactions;
+    }
+
 }

@@ -15,8 +15,12 @@ public class LoginView extends Application {
 
     @Override
     public void start(Stage stage) {
-
         this.stage = stage;
+        showLogin();
+    }
+
+    public void showLogin() {
+
         Label title = new Label("BANKING SYSTEM");
         title.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
 
@@ -27,6 +31,7 @@ public class LoginView extends Application {
         passwordField.setPromptText("Password");
 
         Button loginButton = new Button("Login");
+        Button registerButton = new Button("Register");
 
         messageLabel = new Label();
 
@@ -37,18 +42,20 @@ public class LoginView extends Application {
             );
         });
 
-        VBox layout = new VBox(15);
-        layout.setAlignment(Pos.CENTER);
-        layout.setPadding(new Insets(30));
-        layout.getChildren().addAll(
-            title, usernameField, passwordField,
-            loginButton, messageLabel
+        registerButton.setOnAction(e -> {
+            new RegistrationView().display(stage, this);
+        });
+
+        VBox layout = new VBox(
+            15, title, usernameField, passwordField,
+            loginButton, registerButton, messageLabel
         );
 
-        Scene scene = new Scene(layout, 400, 350);
+        layout.setAlignment(Pos.CENTER);
+        layout.setPadding(new Insets(30));
 
         stage.setTitle("Banking System");
-        stage.setScene(scene);
+        stage.setScene(new Scene(layout, 400, 350));
         stage.show();
     }
 
@@ -56,12 +63,11 @@ public class LoginView extends Application {
         messageLabel.setText(message);
     }
 
-    public static void main(String[] args) {
-        launch(args);
-    }
-
     public void showDashboard(Account account, String username) {
         new AccountView().display(stage, account, username);
     }
-}
 
+    public static void main(String[] args) {
+        launch(args);
+    }
+}
